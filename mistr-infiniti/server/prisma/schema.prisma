@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  name         String?
+  email        String?  @unique
+  apiKeyEnc    String?
+  conversations Conversation[]
+}
+
+model Conversation {
+  id           String     @id @default(cuid())
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  title        String?
+  userId       String?
+  user         User?      @relation(fields: [userId], references: [id])
+  parentId     String?
+  parent       Conversation? @relation("Thread", fields: [parentId], references: [id])
+  children     Conversation[] @relation("Thread")
+  settings     Json?
+  messages     Message[]
+  agentRuns    AgentRun[]
+  memories     Memory[]
+  tokenUsages  TokenUsage[]
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  role           String
+  agentName      String?
+  content        String
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+}
+
+model AgentRun {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  agentName      String
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+}
+
+model Memory {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  content        String
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+}
+
+model TokenUsage {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  tokens         Int
+  costUsd        Float
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+}
